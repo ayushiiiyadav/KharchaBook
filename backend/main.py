@@ -5,7 +5,8 @@ from database import engine, Base
 import models
 import schemas
 from auth import hash_password, verify_password, create_access_token
-from deps import get_db
+from deps import get_db, get_current_user
+from typing import List
 
 Base.metadata.create_all(bind=engine)
 
@@ -46,3 +47,65 @@ def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
 
     token = create_access_token(data={"sub": db_user.username})
     return {"access_token": token, "token_type": "bearer"}
+
+# ---------- EXPENSES ----------
+
+@app.post("/expenses", response_model=schemas.ExpenseOut)
+def add_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    new_expense = models.Expense(**expense.dict(), user_id=current_user.id)
+    db.add(new_expense)
+    db.commit()
+    db.refresh(new_expense)
+    return new_expense
+
+@app.get("/expenses", response_model=List[schemas.ExpenseOut])
+def get_expenses(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return db.query(models.Expense).filter(models.Expense.user_id == current_user.id).all()
+
+
+# ---------- INCOME ----------
+
+@app.post("/income", response_model=schemas.IncomeOut)
+def add_income(income: schemas.IncomeCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    new_income = models.Income(**income.dict(), user_id=current_user.id)
+    db.add(new_income)
+    db.commit()
+    db.refresh(new_income)
+    return new_income
+
+@app.get("/income", response_model=List[schemas.IncomeOut])
+def get_income(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return db.query(models.Income).filter(models.Income.user_id == current_user.id).all()
+
+
+# ---------- GOAL ----------
+@app.put("/goal", response_model=schemas.GoalOut)
+def update_goal(update: schemas.GoalUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    goal = db.query(models.Goal).filter(models.Goal.user_id == current_user.id).first()
+    if not goal:
+        goal = models.Goal(user_id=current_user.id)
+        db.add(goal)
+        db.commit()
+        db.refresh(goal)
+
+    if update.name is not None:
+        goal.name = update.name
+    if update.target is not None:
+        goal.target = update.target
+    db.commit()
+    db.refresh(goal)
+    return goal
+
+@app.post("/goal/add", response_model=schemas.GoalOut)
+def add_to_goal(add: schemas.GoalAdd, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    goal = db.query(models.Goal).filter(models.Goal.user_id == current_user.id).first()
+    if not goal:
+        goal = models.Goal(user_id=current_user.id)
+        db.add(goal)
+        db.commit()
+        db.refresh(goal)
+
+    goal.saved += add.amount
+    db.commit()
+    db.refresh(goal)
+    return goal

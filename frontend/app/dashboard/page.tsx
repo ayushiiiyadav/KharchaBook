@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   getExpenses,
@@ -18,6 +18,27 @@ type Income = { id: number; amount: number; note?: string; date: string };
 type Goal = { name: string; target: number; saved: number };
 
 const CATEGORIES = ['food', 'travel', 'books', 'fun', 'subscriptions', 'other'];
+const CATEGORY_EMOJI: Record<string, string> = {
+  food: '🍜',
+  travel: '🚌',
+  books: '📚',
+  fun: '🎉',
+  subscriptions: '📱',
+  other: '🧾',
+};
+
+const STATES = [
+  { min: 66, label: 'THRIVING', face: '😎', color: '#C4FF3D', msg: 'Paisa bach raha hai — full boss mode!' },
+  { min: 33, label: 'MANAGING', face: '🙂', color: '#FFC93D', msg: 'Sab control mein hai. Thoda careful raho.' },
+  { min: 10, label: 'STRUGGLING', face: '😬', color: '#FF3D8A', msg: 'Uh oh... chai budget bhi khatam hone wala hai.' },
+  { min: -9999, label: 'BROKE', face: '💀', color: '#FF3D8A', msg: 'Maggi mode activated. Ghar call karo. 📞' },
+];
+
+function getState(pct: number) {
+  return STATES.find((s) => pct >= s.min)!;
+}
+
+const RING_CIRC = 2 * Math.PI * 68;
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -26,8 +47,6 @@ export default function DashboardPage() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  // which modal is open, if any
   const [activeModal, setActiveModal] = useState<
     'expense' | 'income' | 'editGoal' | 'addGoal' | null
   >(null);
@@ -68,191 +87,289 @@ export default function DashboardPage() {
   const totalIncome = income.reduce((sum, i) => sum + i.amount, 0);
   const balance = totalIncome - totalExpenses;
 
+  const pct =
+    totalIncome > 0
+      ? Math.max(0, Math.min(100, (balance / totalIncome) * 100))
+      : totalExpenses > 0
+      ? 0
+      : 100;
+  const state = getState(pct);
+  const ringOffset = RING_CIRC - (RING_CIRC * pct) / 100;
+
+  const recentActivity = [
+    ...expenses.map((e) => ({ ...e, type: 'expense' as const })),
+    ...income.map((i) => ({ ...i, type: 'income' as const })),
+  ]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 10);
+
   if (loading) {
     return (
-      <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <p className="text-zinc-400">Loading...</p>
+      <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--ink)' }}>
+        <p style={{ color: 'var(--muted)' }}>Loading...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-10">
-      <div className="max-w-4xl mx-auto">
+    <main
+      className="min-h-screen p-6 md:p-10"
+      style={{
+        backgroundColor: 'var(--ink)',
+        color: 'var(--paper)',
+        backgroundImage:
+          'radial-gradient(circle at 15% 10%, rgba(91,60,196,.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.18), transparent 45%)',
+      }}
+    >
+      <div className="max-w-3xl mx-auto">
+        {/* Header */}
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-semibold">KharchaBook</h1>
+          <div>
+            <h1 className="font-display text-xl" style={{ color: 'var(--paper)' }}>
+              KharchaBook
+            </h1>
+            <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+              Your money, your drama.
+            </p>
+          </div>
           <button
             onClick={handleLogout}
-            className="text-sm text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-md px-3 py-1.5 transition-colors"
+            className="text-xs rounded-full px-4 py-2 transition-colors"
+            style={{ border: '1px solid rgba(255,255,255,.15)', color: 'var(--muted)' }}
           >
-            Logout
+            logout
           </button>
         </div>
 
         {error && (
-          <p className="text-red-400 text-sm mb-6 bg-red-950/30 border border-red-900 rounded-md px-4 py-2">
+          <p
+            className="text-sm mb-6 rounded-md px-4 py-2"
+            style={{ color: 'var(--pink)', background: 'rgba(255,61,138,.1)', border: '1px solid rgba(255,61,138,.3)' }}
+          >
             {error}
           </p>
         )}
 
-        {/* Summary cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <p className="text-zinc-400 text-sm mb-1">Balance</p>
-            <p className="text-2xl font-semibold">₹{balance.toFixed(2)}</p>
+        {/* Mood gauge hero */}
+        <TiltCard
+          className="rounded-3xl p-6 text-center mb-6"
+          style={{ backgroundColor: 'var(--ink2)', border: '1px solid rgba(255,255,255,.06)' }}
+        >
+          <div className="relative w-47.5 h-47.5 mx-auto">
+            <svg viewBox="0 0 160 160" className="w-full h-full" style={{ transform: 'rotate(-90deg)' }}>
+              <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
+              <circle
+                cx="80"
+                cy="80"
+                r="68"
+                fill="none"
+                stroke={state.color}
+                strokeWidth="14"
+                strokeLinecap="round"
+                strokeDasharray={RING_CIRC}
+                strokeDashoffset={ringOffset}
+                style={{ transition: 'stroke-dashoffset .6s ease, stroke .4s' }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className="text-4xl">{state.face}</div>
+              <div className="text-xs tracking-widest font-bold mt-1" style={{ color: state.color }}>
+                {state.label}
+              </div>
+            </div>
           </div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <p className="text-zinc-400 text-sm mb-1">Total Income</p>
-            <p className="text-2xl font-semibold text-emerald-400">₹{totalIncome.toFixed(2)}</p>
-          </div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <p className="text-zinc-400 text-sm mb-1">Total Expenses</p>
-            <p className="text-2xl font-semibold text-rose-400">₹{totalExpenses.toFixed(2)}</p>
-          </div>
-        </div>
+          <p className="font-mono-kk text-3xl mt-4" style={{ color: 'var(--paper)' }}>
+            ₹{balance.toFixed(0)}
+          </p>
+          <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+            of ₹{totalIncome.toFixed(0)} earned this cycle
+          </p>
+          <p className="text-xs italic mt-2" style={{ color: 'var(--muted)' }}>
+            {state.msg}
+          </p>
+        </TiltCard>
 
         {/* Action buttons */}
-        <div className="grid grid-cols-2 gap-3 mb-8">
+        <div className="grid grid-cols-2 gap-3 mb-6">
           <button
             onClick={() => setActiveModal('expense')}
-            className="bg-rose-600 hover:bg-rose-500 transition-colors rounded-lg py-3 text-sm font-medium"
+            className="rounded-2xl py-3 text-sm font-bold flex items-center justify-center gap-2"
+            style={{ backgroundColor: 'var(--pink)', color: '#fff' }}
           >
-            + Add Expense
+            💸 Add Expense
           </button>
           <button
             onClick={() => setActiveModal('income')}
-            className="bg-emerald-600 hover:bg-emerald-500 transition-colors rounded-lg py-3 text-sm font-medium"
+            className="rounded-2xl py-3 text-sm font-bold flex items-center justify-center gap-2"
+            style={{ backgroundColor: 'var(--lime)', color: 'var(--ink)' }}
           >
-            + Add Pocket Money
+            ➕ Add Pocket Money
           </button>
         </div>
 
-        {/* Goal */}
+        {/* Goal card */}
         {goal && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 mb-8">
-            <div className="flex items-center justify-between mb-2">
-              <p className="font-medium">🎯 {goal.name}</p>
-              <p className="text-sm text-zinc-400">
-                ₹{goal.saved.toFixed(2)} / ₹{goal.target.toFixed(2)}
-              </p>
+          <TiltCard
+            className="rounded-2xl p-5 mb-6"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,61,138,.12), rgba(91,60,196,.12))',
+              border: '1px solid rgba(255,61,138,.3)',
+            }}
+          >
+            <div className="flex items-center justify-between mb-2 text-sm">
+              <span>
+                🎯 Goal: <b>{goal.name}</b>
+              </span>
+              <span className="font-mono-kk">
+                {goal.target > 0 ? Math.min(100, Math.round((goal.saved / goal.target) * 100)) : 0}%
+              </span>
             </div>
-            <div className="w-full bg-zinc-800 rounded-full h-2 mb-3">
+            <div className="h-2.5 rounded-full" style={{ backgroundColor: 'rgba(255,255,255,.08)' }}>
               <div
-                className="bg-emerald-500 h-2 rounded-full transition-all"
+                className="h-full rounded-full transition-all"
                 style={{
-                  width: `${Math.min((goal.saved / goal.target) * 100, 100)}%`,
+                  width: `${goal.target > 0 ? Math.min(100, (goal.saved / goal.target) * 100) : 0}%`,
+                  backgroundColor: 'var(--lime)',
                 }}
               />
             </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setActiveModal('editGoal')}
-                className="text-xs text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-md px-3 py-1.5 transition-colors"
-              >
-                Edit goal
-              </button>
-              <button
-                onClick={() => setActiveModal('addGoal')}
-                className="text-xs text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-md px-3 py-1.5 transition-colors"
-              >
-                + Add to goal
-              </button>
+            <div className="flex items-center justify-between mt-3">
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                ₹{goal.saved.toFixed(0)} of ₹{goal.target.toFixed(0)}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setActiveModal('editGoal')}
+                  className="text-xs rounded-full px-3 py-1.5"
+                  style={{ backgroundColor: 'rgba(255,255,255,.1)', color: 'var(--paper)' }}
+                >
+                  edit
+                </button>
+                <button
+                  onClick={() => setActiveModal('addGoal')}
+                  className="text-xs rounded-full px-3 py-1.5 font-bold"
+                  style={{ backgroundColor: 'rgba(255,255,255,.1)', color: 'var(--paper)' }}
+                >
+                  + add
+                </button>
+              </div>
             </div>
-          </div>
+          </TiltCard>
         )}
 
-        {/* Recent expenses + income */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h2 className="text-sm font-medium text-zinc-400 mb-3">Recent Expenses</h2>
-            <div className="space-y-2">
-              {expenses.length === 0 && (
-                <p className="text-zinc-600 text-sm">No expenses yet.</p>
-              )}
-              {expenses.map((e) => (
+        {/* Receipt-style recent activity */}
+        <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
+          Recent activity
+        </p>
+        <div
+          className="font-mono-kk rounded-2xl px-5 pt-4 pb-1"
+          style={{ backgroundColor: 'var(--paper)', color: 'var(--ink)' }}
+        >
+          {recentActivity.length === 0 && (
+            <p className="text-center py-6 text-sm" style={{ color: '#8b87ab' }}>
+              No transactions yet — add your first chai expense ☕
+            </p>
+          )}
+          {recentActivity.map((tx) => {
+            if (tx.type === 'income') {
+              return (
                 <div
-                  key={e.id}
-                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 flex items-center justify-between"
+                  key={`income-${tx.id}`}
+                  className="flex items-center justify-between py-2 text-sm"
+                  style={{ borderBottom: '1px dashed rgba(20,19,43,.2)' }}
                 >
-                  <div>
-                    <p className="text-sm">{e.category}</p>
-                    {e.note && <p className="text-xs text-zinc-500">{e.note}</p>}
+                  <div className="flex items-center gap-2">
+                    <span>➕</span>
+                    <div>
+                      Pocket money
+                      {tx.note && <div className="text-[11px]" style={{ color: '#6a678f' }}>{tx.note}</div>}
+                    </div>
                   </div>
-                  <p className="text-rose-400 text-sm">-₹{e.amount.toFixed(2)}</p>
+                  <span style={{ color: '#2f9e44' }}>+₹{tx.amount.toFixed(0)}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-sm font-medium text-zinc-400 mb-3">Recent Income</h2>
-            <div className="space-y-2">
-              {income.length === 0 && (
-                <p className="text-zinc-600 text-sm">No income yet.</p>
-              )}
-              {income.map((i) => (
-                <div
-                  key={i.id}
-                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 flex items-center justify-between"
-                >
-                  <p className="text-sm">{i.note || 'Income'}</p>
-                  <p className="text-emerald-400 text-sm">+₹{i.amount.toFixed(2)}</p>
+              );
+            }
+            return (
+              <div
+                key={`expense-${tx.id}`}
+                className="flex items-center justify-between py-2 text-sm"
+                style={{ borderBottom: '1px dashed rgba(20,19,43,.2)' }}
+              >
+                <div className="flex items-center gap-2">
+                  <span>{CATEGORY_EMOJI[tx.category] || '🧾'}</span>
+                  <div>
+                    {tx.category}
+                    {tx.note && <div className="text-[11px]" style={{ color: '#6a678f' }}>{tx.note}</div>}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
+                <span style={{ color: 'var(--pink)' }}>-₹{tx.amount.toFixed(0)}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
       {/* Modals */}
-      {activeModal === 'expense' && (
-        <ExpenseModal
-          onClose={() => setActiveModal(null)}
-          onSaved={loadData}
-        />
-      )}
-      {activeModal === 'income' && (
-        <IncomeModal
-          onClose={() => setActiveModal(null)}
-          onSaved={loadData}
-        />
-      )}
+      {activeModal === 'expense' && <ExpenseModal onClose={() => setActiveModal(null)} onSaved={loadData} />}
+      {activeModal === 'income' && <IncomeModal onClose={() => setActiveModal(null)} onSaved={loadData} />}
       {activeModal === 'editGoal' && goal && (
-        <EditGoalModal
-          goal={goal}
-          onClose={() => setActiveModal(null)}
-          onSaved={loadData}
-        />
+        <EditGoalModal goal={goal} onClose={() => setActiveModal(null)} onSaved={loadData} />
       )}
       {activeModal === 'addGoal' && goal && (
-        <AddToGoalModal
-          onClose={() => setActiveModal(null)}
-          onSaved={loadData}
-        />
+        <AddToGoalModal onClose={() => setActiveModal(null)} onSaved={loadData} />
       )}
     </main>
   );
 }
 
-// ---------- Shared modal shell ----------
-function ModalShell({
-  title,
+// ---------- Mouse-tilt wrapper ----------
+function TiltCard({
   children,
-  onClose,
+  className,
+  style,
 }: {
-  title: string;
   children: React.ReactNode;
-  onClose: () => void;
+  className?: string;
+  style?: React.CSSProperties;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(800px) rotateX(${-py * 8}deg) rotateY(${px * 10}deg)`;
+  }
+
+  function handleMouseLeave() {
+    if (ref.current) ref.current.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={className}
+      style={{ ...style, transition: 'transform .15s ease-out', transformStyle: 'preserve-3d' }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ---------- Shared modal shell ----------
+function ModalShell({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 w-full max-w-sm">
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="rounded-2xl p-6 w-full max-w-sm" style={{ backgroundColor: 'var(--ink2)', border: '1px solid rgba(255,255,255,.08)' }}>
+        <h3 className="font-display text-base mb-4" style={{ color: 'var(--paper)' }}>
+          {title}
+        </h3>
         {children}
-        <button
-          onClick={onClose}
-          className="mt-2 w-full text-sm text-zinc-400 hover:text-zinc-100 py-2"
-        >
+        <button onClick={onClose} className="mt-2 w-full text-sm py-2" style={{ color: 'var(--muted)' }}>
           Cancel
         </button>
       </div>
@@ -260,14 +377,14 @@ function ModalShell({
   );
 }
 
+const inputStyle: React.CSSProperties = {
+  backgroundColor: 'rgba(0,0,0,.25)',
+  border: '1.5px solid rgba(255,255,255,.15)',
+  color: 'var(--paper)',
+};
+
 // ---------- Add Expense Modal ----------
-function ExpenseModal({
-  onClose,
-  onSaved,
-}: {
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function ExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [note, setNote] = useState('');
@@ -298,46 +415,36 @@ function ExpenseModal({
     <ModalShell title="Add Expense" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Amount (₹)</label>
-          <input
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. 60"
-            autoFocus
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
+          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. 60" autoFocus />
         </div>
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Category</label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-          >
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Category</label>
+          <div className="grid grid-cols-3 gap-2">
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
+              <button
+                type="button"
+                key={c}
+                onClick={() => setCategory(c)}
+                className="rounded-lg py-2 text-[11px] text-center"
+                style={{
+                  backgroundColor: category === c ? 'rgba(196,255,61,.12)' : 'rgba(255,255,255,.05)',
+                  border: category === c ? '1.5px solid var(--lime)' : '1.5px solid transparent',
+                  color: category === c ? 'var(--paper)' : 'var(--muted)',
+                }}
+              >
+                <div className="text-lg mb-0.5">{CATEGORY_EMOJI[c]}</div>
                 {c}
-              </option>
+              </button>
             ))}
-          </select>
+          </div>
         </div>
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Note (optional)</label>
-          <input
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. maggi + chai"
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Note (optional)</label>
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. maggi + chai" />
         </div>
-        {error && <p className="text-rose-400 text-xs">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-rose-600 hover:bg-rose-500 transition-colors rounded-md py-2 text-sm font-medium disabled:opacity-50"
-        >
+        {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
+        <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--pink)', color: '#fff' }}>
           {submitting ? 'Adding...' : 'Add Expense'}
         </button>
       </form>
@@ -346,13 +453,7 @@ function ExpenseModal({
 }
 
 // ---------- Add Income Modal ----------
-function IncomeModal({
-  onClose,
-  onSaved,
-}: {
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function IncomeModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -382,32 +483,15 @@ function IncomeModal({
     <ModalShell title="Add Pocket Money" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Amount (₹)</label>
-          <input
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. 1000"
-            autoFocus
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
+          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. 1000" autoFocus />
         </div>
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Note (optional)</label>
-          <input
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. from mom"
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Note (optional)</label>
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. from mom" />
         </div>
-        {error && <p className="text-rose-400 text-xs">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors rounded-md py-2 text-sm font-medium disabled:opacity-50"
-        >
+        {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
+        <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--lime)', color: 'var(--ink)' }}>
           {submitting ? 'Adding...' : 'Add Income'}
         </button>
       </form>
@@ -416,15 +500,7 @@ function IncomeModal({
 }
 
 // ---------- Edit Goal Modal ----------
-function EditGoalModal({
-  goal,
-  onClose,
-  onSaved,
-}: {
-  goal: Goal;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function EditGoalModal({ goal, onClose, onSaved }: { goal: Goal; onClose: () => void; onSaved: () => void }) {
   const [name, setName] = useState(goal.name);
   const [target, setTarget] = useState(String(goal.target));
   const [error, setError] = useState('');
@@ -454,30 +530,15 @@ function EditGoalModal({
     <ModalShell title="Edit Goal" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Goal name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            autoFocus
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Goal name</label>
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} autoFocus />
         </div>
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Target (₹)</label>
-          <input
-            type="number"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Target (₹)</label>
+          <input type="number" value={target} onChange={(e) => setTarget(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} />
         </div>
-        {error && <p className="text-rose-400 text-xs">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-zinc-100 text-zinc-900 hover:bg-white transition-colors rounded-md py-2 text-sm font-medium disabled:opacity-50"
-        >
+        {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
+        <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--paper)', color: 'var(--ink)' }}>
           {submitting ? 'Saving...' : 'Save Goal'}
         </button>
       </form>
@@ -486,13 +547,7 @@ function EditGoalModal({
 }
 
 // ---------- Add To Goal Modal ----------
-function AddToGoalModal({
-  onClose,
-  onSaved,
-}: {
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function AddToGoalModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -521,22 +576,11 @@ function AddToGoalModal({
     <ModalShell title="Add to Goal" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-xs text-zinc-400 block mb-1">Amount (₹)</label>
-          <input
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. 200"
-            autoFocus
-          />
+          <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
+          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. 200" autoFocus />
         </div>
-        {error && <p className="text-rose-400 text-xs">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors rounded-md py-2 text-sm font-medium disabled:opacity-50"
-        >
+        {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
+        <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--lime)', color: 'var(--ink)' }}>
           {submitting ? 'Adding...' : 'Add to Goal'}
         </button>
       </form>

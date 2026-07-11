@@ -120,3 +120,89 @@ def add_to_goal(add: schemas.GoalAdd, db: Session = Depends(get_db), current_use
     db.commit()
     db.refresh(goal)
     return goal
+
+# ---------- EXPENSES (edit/delete) ----------
+
+@app.put("/expenses/{expense_id}", response_model=schemas.ExpenseOut)
+def update_expense(
+    expense_id: int,
+    expense: schemas.ExpenseCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.Expense)
+        .filter(models.Expense.id == expense_id, models.Expense.user_id == current_user.id)
+        .first()
+    )
+    if not db_expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    db_expense.amount = expense.amount
+    db_expense.category = expense.category
+    db_expense.note = expense.note
+    db.commit()
+    db.refresh(db_expense)
+    return db_expense
+
+
+@app.delete("/expenses/{expense_id}")
+def delete_expense(
+    expense_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.Expense)
+        .filter(models.Expense.id == expense_id, models.Expense.user_id == current_user.id)
+        .first()
+    )
+    if not db_expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    db.delete(db_expense)
+    db.commit()
+    return {"detail": "Expense deleted"}
+
+
+# ---------- INCOME (edit/delete) ----------
+
+@app.put("/income/{income_id}", response_model=schemas.IncomeOut)
+def update_income(
+    income_id: int,
+    income: schemas.IncomeCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_income = (
+        db.query(models.Income)
+        .filter(models.Income.id == income_id, models.Income.user_id == current_user.id)
+        .first()
+    )
+    if not db_income:
+        raise HTTPException(status_code=404, detail="Income not found")
+
+    db_income.amount = income.amount
+    db_income.note = income.note
+    db.commit()
+    db.refresh(db_income)
+    return db_income
+
+
+@app.delete("/income/{income_id}")
+def delete_income(
+    income_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_income = (
+        db.query(models.Income)
+        .filter(models.Income.id == income_id, models.Income.user_id == current_user.id)
+        .first()
+    )
+    if not db_income:
+        raise HTTPException(status_code=404, detail="Income not found")
+
+    db.delete(db_income)
+    db.commit()
+    return {"detail": "Income deleted"}

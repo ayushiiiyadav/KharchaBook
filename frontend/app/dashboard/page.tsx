@@ -11,6 +11,10 @@ import {
   addIncome,
   updateGoal,
   addToGoal,
+  updateExpense,
+  deleteExpense,
+  updateIncome,
+  deleteIncome,
 } from '../lib/api';
 
 type Expense = { id: number; amount: number; category: string; note?: string; date: string };
@@ -40,6 +44,15 @@ function getState(pct: number) {
 
 const RING_CIRC = 2 * Math.PI * 68;
 
+type ModalState =
+  | { type: 'expense' }
+  | { type: 'income' }
+  | { type: 'editGoal' }
+  | { type: 'addGoal' }
+  | { type: 'editExpense'; expense: Expense }
+  | { type: 'editIncome'; income: Income }
+  | null;
+
 export default function DashboardPage() {
   const router = useRouter();
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -47,9 +60,8 @@ export default function DashboardPage() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeModal, setActiveModal] = useState<
-    'expense' | 'income' | 'editGoal' | 'addGoal' | null
-  >(null);
+  const [activeModal, setActiveModal] = useState<ModalState>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function loadData() {
     try {
@@ -81,6 +93,32 @@ export default function DashboardPage() {
   function handleLogout() {
     logout();
     router.push('/login');
+  }
+
+  async function handleDeleteExpense(id: number) {
+    if (!confirm('Delete this expense?')) return;
+    setDeletingId(`expense-${id}`);
+    try {
+      await deleteExpense(id);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete expense');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function handleDeleteIncome(id: number) {
+    if (!confirm('Delete this income entry?')) return;
+    setDeletingId(`income-${id}`);
+    try {
+      await deleteIncome(id);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete income');
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -192,14 +230,14 @@ export default function DashboardPage() {
         {/* Action buttons */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button
-            onClick={() => setActiveModal('expense')}
+            onClick={() => setActiveModal({ type: 'expense' })}
             className="rounded-2xl py-3 text-sm font-bold flex items-center justify-center gap-2"
             style={{ backgroundColor: 'var(--pink)', color: '#fff' }}
           >
             💸 Add Expense
           </button>
           <button
-            onClick={() => setActiveModal('income')}
+            onClick={() => setActiveModal({ type: 'income' })}
             className="rounded-2xl py-3 text-sm font-bold flex items-center justify-center gap-2"
             style={{ backgroundColor: 'var(--lime)', color: 'var(--ink)' }}
           >
@@ -239,14 +277,14 @@ export default function DashboardPage() {
               </p>
               <div className="flex gap-2">
                 <button
-                  onClick={() => setActiveModal('editGoal')}
+                  onClick={() => setActiveModal({ type: 'editGoal' })}
                   className="text-xs rounded-full px-3 py-1.5"
                   style={{ backgroundColor: 'rgba(255,255,255,.1)', color: 'var(--paper)' }}
                 >
                   edit
                 </button>
                 <button
-                  onClick={() => setActiveModal('addGoal')}
+                  onClick={() => setActiveModal({ type: 'addGoal' })}
                   className="text-xs rounded-full px-3 py-1.5 font-bold"
                   style={{ backgroundColor: 'rgba(255,255,255,.1)', color: 'var(--paper)' }}
                 >
@@ -271,12 +309,15 @@ export default function DashboardPage() {
             </p>
           )}
           {recentActivity.map((tx) => {
+            const rowKey = `${tx.type}-${tx.id}`;
+            const isDeleting = deletingId === rowKey;
+
             if (tx.type === 'income') {
               return (
                 <div
-                  key={`income-${tx.id}`}
-                  className="flex items-center justify-between py-2 text-sm"
-                  style={{ borderBottom: '1px dashed rgba(20,19,43,.2)' }}
+                  key={rowKey}
+                  className="group flex items-center justify-between py-2 text-sm"
+                  style={{ borderBottom: '1px dashed rgba(20,19,43,.2)', opacity: isDeleting ? 0.4 : 1 }}
                 >
                   <div className="flex items-center gap-2">
                     <span>➕</span>
@@ -285,15 +326,36 @@ export default function DashboardPage() {
                       {tx.note && <div className="text-[11px]" style={{ color: '#6a678f' }}>{tx.note}</div>}
                     </div>
                   </div>
-                  <span style={{ color: '#2f9e44' }}>+₹{tx.amount.toFixed(0)}</span>
+                  <div className="flex items-center gap-3">
+                    <span style={{ color: '#2f9e44' }}>+₹{tx.amount.toFixed(0)}</span>
+                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => setActiveModal({ type: 'editIncome', income: tx })}
+                        className="text-[11px] px-1.5 py-0.5 rounded"
+                        style={{ color: '#6a678f' }}
+                        title="Edit"
+                      >
+                        ✎
+                      </button>
+                      <button
+                        onClick={() => handleDeleteIncome(tx.id)}
+                        disabled={isDeleting}
+                        className="text-[11px] px-1.5 py-0.5 rounded"
+                        style={{ color: 'var(--pink)' }}
+                        title="Delete"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
                 </div>
               );
             }
             return (
               <div
-                key={`expense-${tx.id}`}
-                className="flex items-center justify-between py-2 text-sm"
-                style={{ borderBottom: '1px dashed rgba(20,19,43,.2)' }}
+                key={rowKey}
+                className="group flex items-center justify-between py-2 text-sm"
+                style={{ borderBottom: '1px dashed rgba(20,19,43,.2)', opacity: isDeleting ? 0.4 : 1 }}
               >
                 <div className="flex items-center gap-2">
                   <span>{CATEGORY_EMOJI[tx.category] || '🧾'}</span>
@@ -302,7 +364,28 @@ export default function DashboardPage() {
                     {tx.note && <div className="text-[11px]" style={{ color: '#6a678f' }}>{tx.note}</div>}
                   </div>
                 </div>
-                <span style={{ color: 'var(--pink)' }}>-₹{tx.amount.toFixed(0)}</span>
+                <div className="flex items-center gap-3">
+                  <span style={{ color: 'var(--pink)' }}>-₹{tx.amount.toFixed(0)}</span>
+                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => setActiveModal({ type: 'editExpense', expense: tx })}
+                      className="text-[11px] px-1.5 py-0.5 rounded"
+                      style={{ color: '#6a678f' }}
+                      title="Edit"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      onClick={() => handleDeleteExpense(tx.id)}
+                      disabled={isDeleting}
+                      className="text-[11px] px-1.5 py-0.5 rounded"
+                      style={{ color: 'var(--pink)' }}
+                      title="Delete"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
               </div>
             );
           })}
@@ -310,12 +393,30 @@ export default function DashboardPage() {
       </div>
 
       {/* Modals */}
-      {activeModal === 'expense' && <ExpenseModal onClose={() => setActiveModal(null)} onSaved={loadData} />}
-      {activeModal === 'income' && <IncomeModal onClose={() => setActiveModal(null)} onSaved={loadData} />}
-      {activeModal === 'editGoal' && goal && (
+      {activeModal?.type === 'expense' && (
+        <ExpenseModal onClose={() => setActiveModal(null)} onSaved={loadData} />
+      )}
+      {activeModal?.type === 'income' && (
+        <IncomeModal onClose={() => setActiveModal(null)} onSaved={loadData} />
+      )}
+      {activeModal?.type === 'editExpense' && (
+        <ExpenseModal
+          onClose={() => setActiveModal(null)}
+          onSaved={loadData}
+          existing={activeModal.expense}
+        />
+      )}
+      {activeModal?.type === 'editIncome' && (
+        <IncomeModal
+          onClose={() => setActiveModal(null)}
+          onSaved={loadData}
+          existing={activeModal.income}
+        />
+      )}
+      {activeModal?.type === 'editGoal' && goal && (
         <EditGoalModal goal={goal} onClose={() => setActiveModal(null)} onSaved={loadData} />
       )}
-      {activeModal === 'addGoal' && goal && (
+      {activeModal?.type === 'addGoal' && goal && (
         <AddToGoalModal onClose={() => setActiveModal(null)} onSaved={loadData} />
       )}
     </main>
@@ -383,11 +484,20 @@ const inputStyle: React.CSSProperties = {
   color: 'var(--paper)',
 };
 
-// ---------- Add Expense Modal ----------
-function ExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [note, setNote] = useState('');
+// ---------- Add/Edit Expense Modal ----------
+function ExpenseModal({
+  onClose,
+  onSaved,
+  existing,
+}: {
+  onClose: () => void;
+  onSaved: () => void;
+  existing?: Expense;
+}) {
+  const isEdit = !!existing;
+  const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
+  const [category, setCategory] = useState(existing?.category || CATEGORIES[0]);
+  const [note, setNote] = useState(existing?.note || '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -401,18 +511,22 @@ function ExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =
     }
     setSubmitting(true);
     try {
-      await addExpense(parsedAmount, category, note || undefined);
+      if (isEdit && existing) {
+        await updateExpense(existing.id, parsedAmount, category, note || undefined);
+      } else {
+        await addExpense(parsedAmount, category, note || undefined);
+      }
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add expense');
+      setError(err instanceof Error ? err.message : 'Failed to save expense');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <ModalShell title="Add Expense" onClose={onClose}>
+    <ModalShell title={isEdit ? 'Edit Expense' : 'Add Expense'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
@@ -445,17 +559,26 @@ function ExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =
         </div>
         {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
         <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--pink)', color: '#fff' }}>
-          {submitting ? 'Adding...' : 'Add Expense'}
+          {submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Expense'}
         </button>
       </form>
     </ModalShell>
   );
 }
 
-// ---------- Add Income Modal ----------
-function IncomeModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
+// ---------- Add/Edit Income Modal ----------
+function IncomeModal({
+  onClose,
+  onSaved,
+  existing,
+}: {
+  onClose: () => void;
+  onSaved: () => void;
+  existing?: Income;
+}) {
+  const isEdit = !!existing;
+  const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
+  const [note, setNote] = useState(existing?.note || '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -469,18 +592,22 @@ function IncomeModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
     }
     setSubmitting(true);
     try {
-      await addIncome(parsedAmount, note || undefined);
+      if (isEdit && existing) {
+        await updateIncome(existing.id, parsedAmount, note || undefined);
+      } else {
+        await addIncome(parsedAmount, note || undefined);
+      }
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add income');
+      setError(err instanceof Error ? err.message : 'Failed to save income');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <ModalShell title="Add Pocket Money" onClose={onClose}>
+    <ModalShell title={isEdit ? 'Edit Income' : 'Add Pocket Money'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
@@ -492,7 +619,7 @@ function IncomeModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
         </div>
         {error && <p className="text-xs" style={{ color: 'var(--pink)' }}>{error}</p>}
         <button type="submit" disabled={submitting} className="w-full rounded-md py-2 text-sm font-bold disabled:opacity-50" style={{ backgroundColor: 'var(--lime)', color: 'var(--ink)' }}>
-          {submitting ? 'Adding...' : 'Add Income'}
+          {submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Income'}
         </button>
       </form>
     </ModalShell>

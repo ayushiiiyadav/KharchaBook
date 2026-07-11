@@ -87,3 +87,31 @@ export function addToGoal(amount: number) {
     body: JSON.stringify({ amount }),
   });
 }
+
+// ---------- EXPENSES (edit/delete) ----------
+export function updateExpense(id: number, amount: number, category: string, note?: string) {
+  return request(`/expenses/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ amount, category, note }),
+  });
+}
+
+export function deleteExpense(id: number) {
+  return request(`/expenses/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// ---------- INCOME (edit/delete) ----------
+export function updateIncome(id: number, amount: number, note?: string) {
+  return request(`/income/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ amount, note }),
+  });
+}
+
+export function deleteIncome(id: number) {
+  return request(`/income/${id}`, {
+    method: "DELETE",
+  });
+}

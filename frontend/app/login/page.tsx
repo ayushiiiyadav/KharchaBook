@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,15 +38,17 @@ export default function LoginPage() {
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = cardRef.current;
     if (!el) return;
+    if (!isHovered) setIsHovered(true);
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transform = `rotate(-1.2deg) perspective(900px) rotateX(${-py * 8}deg) rotateY(${px * 10}deg)`;
+    el.style.transform = `perspective(1000px) rotateX(${-py * 20}deg) rotateY(${px * 25}deg)`;
   }
 
   function handleMouseLeave() {
+    setIsHovered(false);
     if (cardRef.current) {
-      cardRef.current.style.transform = 'rotate(-1.2deg) perspective(900px) rotateX(0deg) rotateY(0deg)';
+      cardRef.current.style.transform = '';
     }
   }
 
@@ -69,12 +72,11 @@ export default function LoginPage() {
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="w-full max-w-sm rounded-3xl p-7 relative"
+        className={`w-full max-w-sm rounded-3xl p-7 relative ${!isHovered ? 'animate-float-3d' : ''}`}
         style={{
           background: 'linear-gradient(160deg, var(--violet) 0%, #3e2a8f 100%)',
-          boxShadow: '0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15)',
-          transform: 'rotate(-1.2deg)',
-          transition: 'transform .12s ease-out',
+          boxShadow: '0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15)',
+          transition: isHovered ? 'transform .1s ease-out' : 'transform .5s ease-in-out',
           transformStyle: 'preserve-3d',
         }}
       >
@@ -87,29 +89,31 @@ export default function LoginPage() {
             height: 26,
             background: 'rgba(255,255,255,.55)',
             border: '1px solid rgba(255,255,255,.6)',
-            transform: 'translateX(-50%) rotate(-2deg)',
+            transform: 'translateX(-50%) rotate(-2deg) translateZ(15px)',
           }}
         />
 
-        <p
-          className="text-[11px] tracking-[2px] uppercase mb-1"
-          style={{ color: 'var(--lime)' }}
-        >
-          Student ID • Money Edition
-        </p>
-        <h1 className="font-display text-3xl leading-none mb-1" style={{ color: 'var(--paper)' }}>
-          Kharcha
-          <br />
-          Book
-        </h1>
-        <p className="text-[13px] mb-5" style={{ color: 'var(--muted)' }}>
-          Your money, your drama. Track it like a boss.
-        </p>
+        <div style={{ transform: 'translateZ(20px)', transformStyle: 'preserve-3d' }}>
+          <p
+            className="text-[11px] tracking-[2px] uppercase mb-1"
+            style={{ color: 'var(--lime)', transform: 'translateZ(10px)' }}
+          >
+            Student ID • Money Edition
+          </p>
+          <h1 className="font-display text-3xl leading-none mb-1" style={{ color: 'var(--paper)', transform: 'translateZ(40px)' }}>
+            Kharcha
+            <br />
+            Book
+          </h1>
+          <p className="text-[13px] mb-5" style={{ color: 'var(--muted)', transform: 'translateZ(20px)' }}>
+            Your money, your drama. Track it like a boss.
+          </p>
+        </div>
 
         {/* tabs */}
         <div
           className="flex gap-1.5 mb-4 p-1 rounded-xl"
-          style={{ backgroundColor: 'rgba(0,0,0,.25)' }}
+          style={{ backgroundColor: 'rgba(0,0,0,.25)', transform: 'translateZ(30px)' }}
         >
           <button
             type="button"
@@ -135,8 +139,8 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3.5">
+        <form onSubmit={handleSubmit} style={{ transform: 'translateZ(25px)', transformStyle: 'preserve-3d' }}>
+          <div className="mb-3.5" style={{ transform: 'translateZ(10px)' }}>
             <label
               className="block text-[11px] uppercase tracking-wide mb-1.5"
               style={{ color: 'var(--muted)' }}

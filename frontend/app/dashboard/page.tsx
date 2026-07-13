@@ -159,7 +159,11 @@ export default function DashboardPage() {
           'radial-gradient(circle at 15% 10%, rgba(91,60,196,.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.18), transparent 45%)',
       }}
     >
-      <div className="max-w-3xl mx-auto">
+      {/* Background blobs for redesign */}
+      <div className="fixed top-[10%] left-[5%] w-64 h-64 bg-violet-600/20 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
+      <div className="fixed bottom-[10%] right-[5%] w-64 h-64 bg-pink-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDelay: '1s' }}></div>
+
+      <div className="max-w-3xl mx-auto relative z-10">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>

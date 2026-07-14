@@ -83,13 +83,18 @@ export default function LoginModal({ open, onClose }: { open: boolean; onClose: 
             : 'transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s ease',
         }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center text-sm"
-          style={{ backgroundColor: 'rgba(0,0,0,.25)', color: 'var(--muted)' }}
-        >
-          ✕
+         <button
+         type="button"
+             onClick={onClose}
+             className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center text-sm"
+             style={{
+             backgroundColor: 'rgba(0,0,0,.25)',
+              color: 'var(--muted)',
+             transform: 'translateZ(60px)',
+             zIndex: 20,
+        }}
+     >
+            ✕
         </button>
 
         <div

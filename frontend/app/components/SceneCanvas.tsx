@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-// ---------- Coin face texture (₹ symbol) ----------
 function useCoinFaceTexture() {
   return useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -12,20 +11,17 @@ function useCoinFaceTexture() {
     canvas.height = 256;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      // neon lime background circle
-      ctx.fillStyle = '#c4ff3d';
+      ctx.fillStyle = '#C4FF3D';
       ctx.beginPath();
       ctx.arc(128, 128, 122, 0, Math.PI * 2);
       ctx.fill();
 
-      // thin inner ring
-      ctx.strokeStyle = '#a2d92e';
+      ctx.strokeStyle = '#8FCC1A';
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.arc(128, 128, 108, 0, Math.PI * 2);
       ctx.stroke();
 
-      // ₹ symbol in dark ink color
       ctx.fillStyle = '#14132b';
       ctx.font = 'bold 140px system-ui, sans-serif';
       ctx.textAlign = 'center';
@@ -38,7 +34,6 @@ function useCoinFaceTexture() {
   }, []);
 }
 
-// ---------- Floating coins ----------
 function Coins({ count = 18 }: { count?: number }) {
   const faceTexture = useCoinFaceTexture();
 
@@ -83,11 +78,32 @@ function Coins({ count = 18 }: { count?: number }) {
     <>
       {coinsData.map((c, i) => (
         <mesh key={i} ref={(el) => { refs.current[i] = el; }} position={c.basePosition}>
-          <cylinderGeometry args={[0.55, 0.55, 0.12, 32]} />
-          <meshStandardMaterial attach="material-0" color="#9ecc2b" metalness={0.4} roughness={0.2} />
-          <meshStandardMaterial attach="material-1" map={faceTexture} metalness={0.3} roughness={0.5} />
-          <meshStandardMaterial attach="material-2" map={faceTexture} metalness={0.3} roughness={0.5} />
-        </mesh>
+  <cylinderGeometry args={[0.55, 0.55, 0.12, 32]} />
+  <meshStandardMaterial
+    attach="material-0"
+    color="#C4FF3D"
+    emissive="#C4FF3D"
+    emissiveIntensity={0.25}
+    metalness={0.1}
+    roughness={0.4}
+  />
+  <meshStandardMaterial
+    attach="material-1"
+    map={faceTexture}
+    emissive="#C4FF3D"
+    emissiveIntensity={0.15}
+    metalness={0.1}
+    roughness={0.4}
+  />
+  <meshStandardMaterial
+    attach="material-2"
+    map={faceTexture}
+    emissive="#C4FF3D"
+    emissiveIntensity={0.15}
+    metalness={0.1}
+    roughness={0.4}
+  />
+</mesh>
       ))}
     </>
   );

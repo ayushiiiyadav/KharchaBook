@@ -87,7 +87,6 @@ export default function DashboardPage() {
       return;
     }
     loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   function handleLogout() {
@@ -159,7 +158,6 @@ export default function DashboardPage() {
           'radial-gradient(circle at 15% 10%, rgba(91,60,196,.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.18), transparent 45%)',
       }}
     >
-      {/* Background blobs for redesign */}
       <div className="fixed top-[10%] left-[5%] w-64 h-64 bg-violet-600/20 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
       <div className="fixed bottom-[10%] right-[5%] w-64 h-64 bg-pink-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDelay: '1s' }}></div>
 
@@ -427,7 +425,6 @@ export default function DashboardPage() {
   );
 }
 
-// ---------- Mouse-tilt wrapper ----------
 function TiltCard({
   children,
   className,
@@ -465,7 +462,6 @@ function TiltCard({
   );
 }
 
-// ---------- Shared modal shell ----------
 function ModalShell({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
@@ -488,7 +484,6 @@ const inputStyle: React.CSSProperties = {
   color: 'var(--paper)',
 };
 
-// ---------- Add/Edit Expense Modal ----------
 function ExpenseModal({
   onClose,
   onSaved,
@@ -570,7 +565,6 @@ function ExpenseModal({
   );
 }
 
-// ---------- Add/Edit Income Modal ----------
 function IncomeModal({
   onClose,
   onSaved,
@@ -630,7 +624,6 @@ function IncomeModal({
   );
 }
 
-// ---------- Edit Goal Modal ----------
 function EditGoalModal({ goal, onClose, onSaved }: { goal: Goal; onClose: () => void; onSaved: () => void }) {
   const [name, setName] = useState(goal.name);
   const [target, setTarget] = useState(String(goal.target));
@@ -677,7 +670,6 @@ function EditGoalModal({ goal, onClose, onSaved }: { goal: Goal; onClose: () => 
   );
 }
 
-// ---------- Add To Goal Modal ----------
 function AddToGoalModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');

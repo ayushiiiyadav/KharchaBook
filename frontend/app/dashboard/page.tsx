@@ -128,8 +128,8 @@ export default function DashboardPage() {
     totalIncome > 0
       ? Math.max(0, Math.min(100, (balance / totalIncome) * 100))
       : totalExpenses > 0
-      ? 0
-      : 100;
+        ? 0
+        : 100;
   const state = getState(pct);
   const ringOffset = RING_CIRC - (RING_CIRC * pct) / 100;
 

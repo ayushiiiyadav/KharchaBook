@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 
 const PANELS = [
-  { tag: 'Kharcha Book', title: 'Your money.' },
+  { tag: 'KharchaBook', title: 'Your money.' },
   { title: 'Your drama.', text: 'Every chai, every Maggi run, every "bhai udhaar de" — it all shows up here.' },
   {
     title: 'Your rules.',
@@ -46,12 +47,25 @@ export default function ScrollHero() {
           style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
         >
           {p.tag && (
-            <div
-              className="text-[11px] tracking-[3px] uppercase mb-2"
-              style={{ color: 'var(--lime)' }}
+            <motion.div
+              initial={{ opacity: 0, scale: 0, y: 150, rotateX: -90 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+              transition={{ 
+                type: 'spring', 
+                stiffness: 70, 
+                damping: 12, 
+                delay: 0.1,
+                mass: 1.5
+              }}
+              className="text-[48px] md:text-[96px] font-black tracking-tight mb-2 uppercase"
+              style={{ 
+                color: 'var(--lime)',
+                textShadow: '0 20px 40px rgba(196,255,61,0.6), 0 0 100px rgba(196,255,61,0.3)',
+                lineHeight: 1
+              }}
             >
               {p.tag}
-            </div>
+            </motion.div>
           )}
           <h2
             className="font-display"
@@ -65,9 +79,12 @@ export default function ScrollHero() {
             </p>
           )}
           {p.cue && (
-            <div className="mt-6 text-xs animate-bounce" style={{ color: 'var(--muted)' }}>
+            <motion.div 
+              className="mt-6 text-xs animate-bounce" 
+              style={{ color: 'var(--muted)' }}
+            >
               ↓ scroll to enter ↓
-            </div>
+            </motion.div>
           )}
         </div>
       ))}

@@ -78,32 +78,32 @@ function Coins({ count = 18 }: { count?: number }) {
     <>
       {coinsData.map((c, i) => (
         <mesh key={i} ref={(el) => { refs.current[i] = el; }} position={c.basePosition}>
-  <cylinderGeometry args={[0.55, 0.55, 0.12, 32]} />
-  <meshStandardMaterial
-    attach="material-0"
-    color="#C4FF3D"
-    emissive="#C4FF3D"
-    emissiveIntensity={0.25}
-    metalness={0.1}
-    roughness={0.4}
-  />
-  <meshStandardMaterial
-    attach="material-1"
-    map={faceTexture}
-    emissive="#C4FF3D"
-    emissiveIntensity={0.15}
-    metalness={0.1}
-    roughness={0.4}
-  />
-  <meshStandardMaterial
-    attach="material-2"
-    map={faceTexture}
-    emissive="#C4FF3D"
-    emissiveIntensity={0.15}
-    metalness={0.1}
-    roughness={0.4}
-  />
-</mesh>
+          <cylinderGeometry args={[0.55, 0.55, 0.12, 32]} />
+          <meshStandardMaterial
+            attach="material-0"
+            color="#C4FF3D"
+            emissive="#C4FF3D"
+            emissiveIntensity={0.25}
+            metalness={0.1}
+            roughness={0.4}
+          />
+          <meshStandardMaterial
+            attach="material-1"
+            map={faceTexture}
+            emissive="#C4FF3D"
+            emissiveIntensity={0.15}
+            metalness={0.1}
+            roughness={0.4}
+          />
+          <meshStandardMaterial
+            attach="material-2"
+            map={faceTexture}
+            emissive="#C4FF3D"
+            emissiveIntensity={0.15}
+            metalness={0.1}
+            roughness={0.4}
+          />
+        </mesh>
       ))}
     </>
   );
@@ -142,6 +142,8 @@ function Particles({ count = 260 }: { count?: number }) {
     </points>
   );
 }
+
+
 
 // ---------- Mood-linked point light ----------
 function MoodLight({ color }: { color: string }) {

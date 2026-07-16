@@ -48,8 +48,6 @@ def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
     token = create_access_token(data={"sub": db_user.username})
     return {"access_token": token, "token_type": "bearer"}
 
-# ---------- EXPENSES ----------
-
 @app.post("/expenses", response_model=schemas.ExpenseOut)
 def add_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     new_expense = models.Expense(**expense.dict(), user_id=current_user.id)
@@ -63,8 +61,6 @@ def get_expenses(db: Session = Depends(get_db), current_user: models.User = Depe
     return db.query(models.Expense).filter(models.Expense.user_id == current_user.id).all()
 
 
-# ---------- INCOME ----------
-
 @app.post("/income", response_model=schemas.IncomeOut)
 def add_income(income: schemas.IncomeCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     new_income = models.Income(**income.dict(), user_id=current_user.id)
@@ -77,8 +73,6 @@ def add_income(income: schemas.IncomeCreate, db: Session = Depends(get_db), curr
 def get_income(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     return db.query(models.Income).filter(models.Income.user_id == current_user.id).all()
 
-
-# ---------- GOAL ----------
 
 @app.get("/goal", response_model=schemas.GoalOut)
 def get_goal(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
@@ -121,8 +115,6 @@ def add_to_goal(add: schemas.GoalAdd, db: Session = Depends(get_db), current_use
     db.refresh(goal)
     return goal
 
-# ---------- EXPENSES (edit/delete) ----------
-
 @app.put("/expenses/{expense_id}", response_model=schemas.ExpenseOut)
 def update_expense(
     expense_id: int,
@@ -164,8 +156,6 @@ def delete_expense(
     db.commit()
     return {"detail": "Expense deleted"}
 
-
-# ---------- INCOME (edit/delete) ----------
 
 @app.put("/income/{income_id}", response_model=schemas.IncomeOut)
 def update_income(

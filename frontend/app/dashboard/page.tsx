@@ -229,9 +229,18 @@ export default function DashboardPage() {
             {state.msg}
           </p>
         </TiltCard>
-            <div className="mb-6">
-              <BalanceChart expenses={expenses} income={income} />
-            </div>
+           <button
+              onClick={() => router.push('/insights')}
+              className="w-full text-left mb-6"
+            >
+            <div
+              className="rounded-2xl p-4 flex items-center justify-between"
+              style={{ backgroundColor: 'var(--ink2)', border: '1px solid rgba(255,255,255,.06)' }}
+            >
+             <span className="text-sm" style={{ color: 'var(--paper)' }}>📈 View balance insights</span>
+             <span style={{ color: 'var(--muted)' }}>→</span>
+             </div>
+          </button>
         {/* Action buttons */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button

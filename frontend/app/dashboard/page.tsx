@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import BalanceChart from '../components/BalanceChart';
 import {
   getExpenses,
   getIncome,
@@ -228,7 +229,9 @@ export default function DashboardPage() {
             {state.msg}
           </p>
         </TiltCard>
-
+            <div className="mb-6">
+              <BalanceChart expenses={expenses} income={income} />
+            </div>
         {/* Action buttons */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button

@@ -1,7 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const TAGLINES = [
+  `Tracking every rupee since your last "sirf ek chai" lie.`,
+  `Where "thoda sa udhaar" finally gets a spreadsheet.`,
+];
 
 const PANELS = [
   { tag: 'KharchaBook', title: 'Your money.' },
@@ -15,6 +20,14 @@ const PANELS = [
 
 export default function ScrollHero() {
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [taglineIndex, setTaglineIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTaglineIndex((prev) => (prev + 1) % TAGLINES.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     function update() {
@@ -73,6 +86,21 @@ export default function ScrollHero() {
           >
             {p.title}
           </h2>
+          {p.tag && (
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={taglineIndex}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.4 }}
+                className="italic mt-2"
+                style={{ fontSize: 'clamp(13px,2.5vw,16px)', color: 'var(--muted)' }}
+              >
+                {TAGLINES[taglineIndex]}
+              </motion.p>
+            </AnimatePresence>
+          )}
           {p.text && (
             <p className="mt-3 max-w-[320px] mx-auto text-sm" style={{ color: 'var(--muted)' }}>
               {p.text}

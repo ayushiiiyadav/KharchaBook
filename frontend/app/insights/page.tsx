@@ -46,7 +46,7 @@ export default function InsightsPage() {
           'radial-gradient(circle at 15% 10%, rgba(91,60,196,.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.18), transparent 45%)',
       }}
     >
-      <div className="max-w-3xl mx-auto relative z-10">
+      <div className="max-w-6xl mx-auto relative z-10">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-display text-xl" style={{ color: 'var(--paper)' }}>

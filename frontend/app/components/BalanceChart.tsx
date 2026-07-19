@@ -29,11 +29,11 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
   }
 
   return (
-    <div className="rounded-2xl p-4" style={{ backgroundColor: 'var(--ink2)', border: '1px solid rgba(255,255,255,.06)' }}>
+    <div className="rounded-2xl p-6" style={{ backgroundColor: 'var(--ink2)', border: '1px solid rgba(255,255,255,.06)' }}>
       <p className="text-xs uppercase tracking-widest mb-3 px-2" style={{ color: 'var(--muted)' }}>
         Balance over time
       </p>
-      <ResponsiveContainer width="100%" height={180}>
+      <ResponsiveContainer width="100%" height={480}>
         <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="balanceFill" x1="0" y1="0" x2="0" y2="1">

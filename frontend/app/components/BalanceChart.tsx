@@ -34,7 +34,7 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
         Balance over time
       </p>
       <ResponsiveContainer width="100%" height={480}>
-        <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 5, right: 10, left: 20, bottom: 0 }}>
           <defs>
             <linearGradient id="balanceFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#C4FF3D" stopOpacity={0.4} />
@@ -43,7 +43,7 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
           </defs>
           <CartesianGrid stroke="rgba(255,255,255,.06)" vertical={false} />
           <XAxis dataKey="date" stroke="#9C97C4" tick={{ fontSize: 11 }} />
-          <YAxis stroke="#9C97C4" tick={{ fontSize: 11 }} width={40} />
+          <YAxis stroke="#9C97C4" tick={{ fontSize: 11 }} width={55} />
           <Tooltip
             contentStyle={{ backgroundColor: '#1e1c3f', border: '1px solid rgba(255,255,255,.1)', borderRadius: 8, fontSize: 12 }}
             labelStyle={{ color: '#f7f4ff' }}

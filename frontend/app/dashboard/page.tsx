@@ -22,11 +22,11 @@ type Expense = { id: number; amount: number; category: string; note?: string; da
 type Income = { id: number; amount: number; note?: string; date: string };
 type Goal = { name: string; target: number; saved: number };
 
-const CATEGORIES = ['food', 'travel', 'books', 'fun', 'subscriptions', 'other'];
+const CATEGORIES = ['food', 'travel', 'shopping', 'fun', 'subscriptions', 'other'];
 const CATEGORY_EMOJI: Record<string, string> = {
   food: '🍜',
   travel: '🚌',
-  books: '📚',
+  shopping: '🛍️',
   fun: '🎉',
   subscriptions: '📱',
   other: '🧾',

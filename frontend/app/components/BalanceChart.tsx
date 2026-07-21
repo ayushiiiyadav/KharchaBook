@@ -65,7 +65,15 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
           <XAxis dataKey="date" stroke="#9C97C4" tick={{ fontSize: 11 }} />
           <YAxis stroke="#9C97C4" tick={{ fontSize: 11 }} width={55} />
           <Tooltip content={<CustomTooltip />} />
-          <Area type="monotone" dataKey="balance" stroke="#C4FF3D" strokeWidth={2} fill="url(#balanceFill)" />
+          <Area
+           type="monotone"
+           dataKey="balance"
+           stroke="#C4FF3D"
+           strokeWidth={2}
+           fill="url(#balanceFill)"
+           dot={{ r: 4, fill: '#C4FF3D', stroke: '#14132b', strokeWidth: 2 }}
+           activeDot={{ r: 6, fill: '#C4FF3D', stroke: '#fff', strokeWidth: 2 }}
+            />
         </AreaChart>
       </ResponsiveContainer>
     </div>

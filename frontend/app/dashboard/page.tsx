@@ -541,7 +541,7 @@ function ExpenseModal({
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Amount (₹)</label>
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. 60" autoFocus />
+        <input type="number" min="0" value={amount} onChange={(e) => setAmount(Math.max(0, Number(e.target.value)).toString())} className="w-full rounded-md px-3 py-2 text-sm" style={inputStyle} placeholder="e.g. 60" autoFocus />
         </div>
         <div>
           <label className="text-xs block mb-1" style={{ color: 'var(--muted)' }}>Category</label>

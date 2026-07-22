@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import BalanceChart from '../components/BalanceChart';
+import { motion } from 'framer-motion';
 import {
   getExpenses,
   getIncome,
@@ -213,7 +214,15 @@ export default function DashboardPage() {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-4xl">{state.face}</div>
+            <motion.div className="text-4xl">
+             <motion.span
+                animate={{ y: [0, -6, 0], rotate: [0, -6, 6, 0] }}
+                transition={{ duration: 1, repeat: Infinity, repeatDelay: 0.5, ease: 'easeInOut' }}
+                style={{ display: 'inline-block' }}
+  >
+                   {state.face}
+           </motion.span>
+          </motion.div>
               <div className="text-xs tracking-widest font-bold mt-1" style={{ color: state.color }}>
                 {state.label}
               </div>

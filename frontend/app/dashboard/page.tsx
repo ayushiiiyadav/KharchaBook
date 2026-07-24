@@ -219,7 +219,7 @@ export default function DashboardPage() {
                 animate={{ y: [0, -6, 0], rotate: [0, -6, 6, 0] }}
                 transition={{ duration: 1, repeat: Infinity, repeatDelay: 0.5, ease: 'easeInOut' }}
                 style={{ display: 'inline-block' }}
-  >
+              >
                    {state.face}
            </motion.span>
           </motion.div>

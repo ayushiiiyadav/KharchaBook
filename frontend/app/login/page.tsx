@@ -159,7 +159,7 @@ export default function LoginPage() {
                 autoComplete="off"
                 className="w-full rounded-lg px-3.5 py-3 text-[15px] outline-none"
                 style={inputStyle}
-                placeholder="e.g. your_username"
+                placeholder="your_username"
               />
             </div>
             <div className="mb-3.5">

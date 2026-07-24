@@ -11,7 +11,6 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
     ...income.map((i) => ({ date: i.date, delta: i.amount, type: 'income' as const })),
   ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-  // Group by day, tracking that day's net change and running balance
   const byDate = new Map<string, { balance: number; dayExpense: number; dayIncome: number }>();
   let running = 0;
 

@@ -23,7 +23,6 @@ export default function LoginPage() {
     try {
       if (mode === 'signup') {
         await signup(username, password);
-        // after signup, log them in right away
         await login(username, password);
       } else {
         await login(username, password);
@@ -159,7 +158,7 @@ export default function LoginPage() {
                 autoComplete="off"
                 className="w-full rounded-lg px-3.5 py-3 text-[15px] outline-none"
                 style={inputStyle}
-                placeholder="your_username"
+                placeholder="Enter your username"
               />
             </div>
             <div className="mb-3.5">

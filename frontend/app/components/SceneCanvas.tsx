@@ -109,7 +109,6 @@ function Coins({ count = 18 }: { count?: number }) {
   );
 }
 
-// ---------- Sparkle particle field ----------
 function Particles({ count = 260 }: { count?: number }) {
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3);
@@ -143,9 +142,6 @@ function Particles({ count = 260 }: { count?: number }) {
   );
 }
 
-
-
-// ---------- Mood-linked point light ----------
 function MoodLight({ color }: { color: string }) {
   const ref = useRef<THREE.PointLight>(null);
   const target = useMemo(() => new THREE.Color(color), [color]);
@@ -157,7 +153,6 @@ function MoodLight({ color }: { color: string }) {
   return <pointLight ref={ref} position={[4, 6, 10]} intensity={2.2} />;
 }
 
-// ---------- Camera parallax + scroll dolly ----------
 function CameraRig({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
   useFrame((state) => {
     const { camera, pointer } = state;
@@ -169,7 +164,6 @@ function CameraRig({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
   return null;
 }
 
-// ---------- Main exported scene ----------
 export default function SceneCanvas({ moodColor = '#5B3CC4' }: { moodColor?: string }) {
   const scrollRef = useRef(0);
 

@@ -447,42 +447,54 @@ existing={activeModal.income}
 }
 
 function TiltCard({
-children,
-className,
-style,
+  children,
+  className,
+  style,
 }: {
-children: React.ReactNode;
-className?: string;
-style?: React.CSSProperties;
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
 }) {
-const ref = useRef<HTMLDivElement>(null);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const frame = useRef<number | null>(null);
 
-function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-const el = ref.current;
-if (!el) return;
-const rect = el.getBoundingClientRect();
-const px = (e.clientX - rect.left) / rect.width - 0.5;
-const py = (e.clientY - rect.top) / rect.height - 0.5;
-el.style.transform = `perspective(800px) rotateX(${-py * 8}deg) rotateY(${px * 10}deg)`;
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const { clientX, clientY } = e;
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const rect = outer.getBoundingClientRect();
+      const px = (clientX - rect.left) / rect.width - 0.5;
+      const py = (clientY - rect.top) / rect.height - 0.5;
+      inner.style.transform = `perspective(800px) rotateX(${-py * 6}deg) rotateY(${px * 8}deg)`;
+    });
+  }
+
+  function handleMouseLeave() {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    if (innerRef.current) innerRef.current.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+  }
+
+  return (
+    <div ref={outerRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+      <div
+        ref={innerRef}
+        className={className}
+        style={{
+          ...style,
+          transition: 'transform .2s ease-out',
+          willChange: 'transform',
+          backfaceVisibility: 'hidden',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
-
-function handleMouseLeave() {
-if (ref.current) ref.current.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
-}
-
-return (
-<div
-ref={ref}
-onMouseMove={handleMouseMove}
-onMouseLeave={handleMouseLeave}
-className={className}
-style={{ ...style, transition: 'transform .15s ease-out', transformStyle: 'preserve-3d' }}
->
-{children}
-</div>
-);
-}
-
 function ModalShell({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
 return (
 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">

@@ -20,14 +20,14 @@
 }
 
 :root {
-  --ink: #14132b;
-  --ink2: #1e1c3f;
-  --paper: #f7f4ff;
-  --violet: #5b3cc4;
-  --pink: #ff3d8a;
-  --lime: #c4ff3d;
-  --marker: #ffc93d;
-  --muted: #9c97c4;
+  --ink: #0f1117;
+  --ink2: #171a23;
+  --paper: #f4f5f8;
+  --violet: #6366f1;
+  --pink: #f87171;
+  --lime: #34d399;
+  --marker: #fbbf24;
+  --muted: #8b93a7;
 }
 
 body {
@@ -37,7 +37,9 @@ body {
 }
 
 .font-display {
-  font-family: 'Archivo Black', sans-serif;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-kk {

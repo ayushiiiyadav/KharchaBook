@@ -34,10 +34,10 @@ other: '🧾',
 };
 
 const STATES = [
-{ min: 66, label: 'THRIVING', face: '😎', color: '#C4FF3D', msg: 'Paisa bach raha hai — full boss mode!' },
-{ min: 33, label: 'MANAGING', face: '🙂', color: '#FFC93D', msg: 'Sab control mein hai. Thoda careful raho.' },
-{ min: 10, label: 'STRUGGLING', face: '😬', color: '#FF3D8A', msg: 'Uh oh... chai budget bhi khatam hone wala hai.' },
-{ min: -9999, label: 'BROKE', face: '💀', color: '#FF3D8A', msg: 'Maggi mode activated. Ghar call karo. 📞' },
+{ min: 66, label: 'THRIVING', face: '😎', color: '#34D399', msg: 'Paisa bach raha hai — full boss mode!' },
+{ min: 33, label: 'MANAGING', face: '🙂', color: '#ffbf24', msg: 'Sab control mein hai. Thoda careful raho.' },
+{ min: 10, label: 'STRUGGLING', face: '😬', color: '#f87171', msg: 'Uh oh... chai budget bhi khatam hone wala hai.' },
+{ min: -9999, label: 'BROKE', face: '💀', color: '#f87171', msg: 'Maggi mode activated. Ghar call karo. 📞' },
 ];
 
 function getState(pct: number) {
@@ -157,12 +157,9 @@ style={{
 backgroundColor: 'var(--ink)',
 color: 'var(--paper)',
 backgroundImage:
-'radial-gradient(circle at 15% 10%, rgba(91,60,196,.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.18), transparent 45%)',
+'radial-gradient(circle at 15% 10%, rgba(91,60,196,.12), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255,61,138,.08), transparent 45%)',
 }}
 >
-<div className="fixed top-[10%] left-[5%] w-64 h-64 bg-violet-600/20 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
-<div className="fixed bottom-[10%] right-[5%] w-64 h-64 bg-pink-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDelay: '1s' }}></div>
-
 <div className="max-w-3xl mx-auto relative z-10">
 {/* Header */}
 <div className="flex items-center justify-between mb-8">

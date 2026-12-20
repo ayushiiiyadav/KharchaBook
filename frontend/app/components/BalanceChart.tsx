@@ -40,8 +40,8 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
     return (
       <div style={{ backgroundColor: '#1e1c3f', border: '1px solid rgba(255,255,255,.1)', borderRadius: 8, padding: '10px 14px', fontSize: 12 }}>
         <p style={{ color: '#f7f4ff', marginBottom: 4, fontWeight: 700 }}>{label}</p>
-        <p style={{ color: '#C4FF3D' }}>Balance: ₹{point.balance}</p>
-        {point.dayExpense > 0 && <p style={{ color: '#FF3D8A' }}>Spent: -₹{point.dayExpense}</p>}
+        <p style={{ color: '##34d399' }}>Balance: ₹{point.balance}</p>
+        {point.dayExpense > 0 && <p style={{ color: '#f87171' }}>Spent: -₹{point.dayExpense}</p>}
         {point.dayIncome > 0 && <p style={{ color: '#2f9e44' }}>Added: +₹{point.dayIncome}</p>}
       </div>
     );
@@ -56,8 +56,8 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
         <AreaChart data={data} margin={{ top: 5, right: 10, left: 20, bottom: 0 }}>
           <defs>
             <linearGradient id="balanceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#C4FF3D" stopOpacity={0.4} />
-              <stop offset="100%" stopColor="#C4FF3D" stopOpacity={0} />
+              <stop offset="0%" stopColor="##34d399" stopOpacity={0.4} />
+              <stop offset="100%" stopColor="##34d399" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="rgba(255,255,255,.06)" vertical={false} />
@@ -67,11 +67,11 @@ export default function BalanceChart({ expenses, income }: { expenses: Expense[]
           <Area
            type="monotone"
            dataKey="balance"
-           stroke="#C4FF3D"
+           stroke="##34d399"
            strokeWidth={2}
            fill="url(#balanceFill)"
-           dot={{ r: 4, fill: '#C4FF3D', stroke: '#14132b', strokeWidth: 2 }}
-           activeDot={{ r: 6, fill: '#C4FF3D', stroke: '#fff', strokeWidth: 2 }}
+           dot={{ r: 4, fill: '##34d399', stroke: '#14132b', strokeWidth: 2 }}
+           activeDot={{ r: 6, fill: '##34d399', stroke: '#fff', strokeWidth: 2 }}
             />
         </AreaChart>
       </ResponsiveContainer>

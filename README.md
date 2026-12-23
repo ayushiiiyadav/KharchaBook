@@ -3,6 +3,7 @@
 **Your money, your drama.** A full-stack personal finance tracker built for students — track expenses, income, and savings goals with a dark, neon-lime aesthetic and a bit of Hinglish attitude.
 
 🔗 **Live demo:** [kharcha-book-eight.vercel.app](https://kharcha-book-eight.vercel.app)
+> **Note on first load:** The backend runs on Render's free tier, which puts the server to sleep after 15 minutes of inactivity. If you're the first visitor in a while, the first request (login or signup) may take up to a minute while the server wakes up. After that, everything runs at normal speed.
 
 ---
 
@@ -97,7 +98,7 @@ Visit `http://localhost:3000`
 
 ## Deployment Notes
 
-- Backend runs on Railway with a Postgres connection via Neon, using `pool_pre_ping=True` to handle Neon's connection recycling.
+- Backend runs on Render with a Postgres connection via Neon, using `pool_pre_ping=True` to handle Neon's connection recycling.
 - CORS is configured to allow both local development and the production Vercel domain.
 - Environment variables (`SQLALCHEMY_DATABASE_URL`, `SECRET_KEY`, `NEXT_PUBLIC_API_URL`) are set directly in Railway/Vercel dashboards and never committed to the repo.
 
